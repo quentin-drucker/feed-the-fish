@@ -1,0 +1,98 @@
+:root {
+  --ink: #edf4ef; --soft: #a9bdb8; --edge: #8fd0bb; --deep: rgba(9, 24, 27, .72); --flake: #f0a63c; --line: rgba(214, 240, 232, .16);
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  font: 400 15px/1.4 'Commissioner Variable', system-ui, sans-serif; color: var(--ink); color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0 }
+html, body { height: 100%; background: #06171d; overflow: hidden; overscroll-behavior: none }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation }
+fieldset { border: 0; padding: 0; min-width: 0 }
+h1, h2, legend { font-variation-settings: 'FLAR' 100, 'VOLM' 60; text-wrap: balance }
+:focus-visible { outline: 2px solid var(--flake); outline-offset: 3px; border-radius: 3px }
+::selection { background: var(--flake); color: #1b1204 }
+
+#view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; outline: 0; opacity: 0; transition: opacity 1.4s }
+#view:active { cursor: grabbing } #view:focus-visible { box-shadow: inset 0 0 0 2px var(--flake) }
+.ready #view { opacity: 1 }
+.feeding #view { cursor: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='34'><g fill='%23f0a63c' stroke='%23140d02' stroke-width='1'><ellipse cx='11' cy='10' rx='5' ry='3.400' transform='rotate(-20 11 10)'/><ellipse cx='22' cy='8' rx='4' ry='2.800' transform='rotate(25 22 8)'/><ellipse cx='17' cy='18' rx='4.500' ry='3' transform='rotate(8 17 18)'/></g></svg>") 17 14, crosshair }
+
+/* ---------- waterline and sections ---------- */
+.waterline { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none }
+.sections { position: fixed; left: 50%; bottom: max(10px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; gap: 4px; max-width: 100vw; overflow-x: auto; scrollbar-width: none; opacity: 0; transition: opacity .8s .4s, visibility 0s }
+.sections button { padding: 11px 15px; color: var(--soft); font-size: 16px; font-weight: 450; white-space: nowrap; transition: color .2s, font-variation-settings .35s var(--ease) }
+.sections button:hover { color: var(--ink) }
+.sections [aria-expanded=true] { color: #fff; font-variation-settings: 'FLAR' 100, 'VOLM' 50 }
+.right, .tools { position: fixed; opacity: 0; transition: opacity .8s .4s }
+.right { right: 28px; bottom: 84px } .tools { left: 22px; bottom: 82px; display: flex; gap: 2px }
+.inside .sections, .inside .right, .inside .tools { opacity: 1 }
+.feed { display: flex; align-items: center; gap: 9px; padding: 12px 20px 12px 15px; color: #1d1303; background: var(--flake); font-weight: 600; font-size: 17px; border-radius: 26px 26px 26px 7px; box-shadow: 0 6px 22px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .5); transition: translate .25s var(--ease), background .2s }
+.feed:hover { translate: 0 -2px; background: #ffba55 } .feed:active { translate: 0 1px }
+.feed[aria-pressed=true] { background: #fff2d8 }
+.icon { display: block; width: 24px; height: 24px } .icon svg { display: block; width: 100%; height: 100% }
+.tool { width: 44px; height: 44px; display: grid; place-items: center; color: var(--ink); opacity: .78; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, .6)); transition: opacity .2s } .tool:hover { opacity: 1 }
+.wave { opacity: .22; transition: opacity .3s } [aria-pressed=true] .wave { opacity: 1 }
+.resting .sections, .resting .right, .resting .tools { opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s }
+
+/* ---------- the pane: a cut sheet of glass ---------- */
+.pane { position: fixed; z-index: 2; right: 26px; top: 26px; bottom: 152px; width: 366px; overflow: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(200, 235, 225, .3) transparent;
+  background: linear-gradient(168deg, rgba(40, 74, 74, .55), var(--deep) 34%); backdrop-filter: blur(26px) saturate(1.35); border-radius: 5px;
+  box-shadow: inset 0 0 0 1px rgba(190, 236, 220, .13), inset 3px 0 0 -1px rgba(143, 208, 187, .55), inset 0 2px 0 -1px rgba(220, 255, 244, .5), inset 14px 0 26px -20px var(--edge), 0 24px 70px rgba(0, 0, 0, .45);
+  opacity: 0; visibility: hidden; transform: translateX(26px); transition: transform .5s var(--ease), opacity .3s, visibility 0s .4s }
+.open .pane { opacity: 1; visibility: visible; transform: none; transition: transform .5s var(--ease), opacity .3s, visibility 0s }
+.pane.busy .body { opacity: .45; pointer-events: none } .body { padding: 2px 24px 28px; transition: opacity .3s }
+.pane header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 16px 12px 12px 24px; background: linear-gradient(rgba(25, 50, 52, .96) 62%, transparent) }
+h2 { font-size: 29px; font-weight: 520; line-height: 1.1; letter-spacing: -.01em }
+fieldset { margin-top: 26px } legend { font-size: 18px; font-weight: 520; margin-bottom: 8px; padding: 0 }
+small { display: block; font-size: 13px; line-height: 1.3; color: var(--soft); font-weight: 400 }
+.t { display: block; font-weight: 500 }
+
+.slide { display: grid; grid-template-columns: 1fr auto; padding: 7px 0 5px; cursor: pointer } .slide output { color: var(--soft); font-variant-numeric: tabular-nums }
+input[type=range] { grid-column: 1 / -1; appearance: none; width: 100%; height: 26px; background: none; cursor: pointer; --track: linear-gradient(90deg, #a8e2d1 var(--at), rgba(210, 240, 232, .2) var(--at)); --h: 2px; border-radius: 13px }
+input::-webkit-slider-runnable-track { height: var(--h); background: var(--track); border-radius: 9px } input::-moz-range-track { height: var(--h); background: var(--track); border-radius: 9px }
+input::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: calc(var(--h) / 2 - 10px); border-radius: 50%; border: 1px solid rgba(240, 255, 250, .85); background: radial-gradient(circle at 33% 28%, #fff 0 9%, transparent 24%), radial-gradient(circle at 60% 74%, rgba(235, 255, 250, .75), rgba(120, 190, 178, .55) 45%, rgba(20, 60, 62, .85)); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); transition: scale .2s var(--ease) }
+input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; border: 1px solid rgba(240, 255, 250, .85); background: radial-gradient(circle at 33% 28%, #fff 0 9%, transparent 24%), radial-gradient(circle at 60% 74%, rgba(235, 255, 250, .75), rgba(120, 190, 178, .55) 45%, rgba(20, 60, 62, .85)) }
+input:active::-webkit-slider-thumb { scale: 1.25 }
+.sky, .warm, .kelvin, .hue, .leaf { --h: 9px !important }
+.sky { --track: linear-gradient(90deg, #060b1c, #131d42 16%, #5a4a7c 26%, #e07a4c 35%, #f5bf7c 48%, #b9d3e6 68%, #dff0fb) !important }
+.warm { --track: linear-gradient(90deg, #ff8a2b, #ffc182 35%, #fff0dd 65%, #dfe9ff) !important } .kelvin { --track: linear-gradient(90deg, #ffc58a, #fff 32%, #b7d0ff 62%, #7ba4ff) !important }
+.hue { --track: linear-gradient(90deg, #e5484d, #e8c33c, #46b06a, #3cb6c9, #4d6fe0, #c455c0, #e5484d) !important } .leaf { --track: linear-gradient(90deg, #2f7f78, #5b8a34 50%, #a83a2a) !important }
+
+.pictures { display: grid; gap: 12px } .pictures button { position: relative; display: block; text-align: left; border-radius: 4px; overflow: hidden; background: #0c2226 }
+.pictures img { display: block; width: 100%; aspect-ratio: 16 / 8; object-fit: cover; transition: scale .8s var(--ease) } .pictures button:hover img { scale: 1.035 }
+.pictures .t { position: absolute; inset: auto 0 0; padding: 34px 14px 10px; background: linear-gradient(transparent, rgba(3, 12, 14, .86)); font-size: 17px } .pictures small { color: #cbdad5 }
+.pictures [aria-checked=true], .plans [aria-checked=true], .forms [aria-checked=true] { box-shadow: 0 0 0 2px #0d2629, 0 0 0 4px var(--edge) }
+.small { grid-template-columns: 1fr 1fr } .small img { aspect-ratio: 4 / 3 } .small .t { font-size: 15px; padding: 26px 11px 8px }
+.plans { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px } .plans button, .forms button { padding: 6px 2px 8px; border-radius: 4px; font-size: 13px; background: rgba(200, 238, 228, .06) } .plans button:hover, .forms button:hover { background: rgba(200, 238, 228, .13) }
+.plan svg { display: block; width: 100%; fill: rgba(143, 208, 187, .2); stroke: var(--edge); stroke-width: 1.6 } .plans .t, .forms .t { font-weight: 450; text-align: center }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 12px 6px } .swatches button { display: grid; justify-items: center; gap: 7px; font-size: 13px; line-height: 1.2; align-content: start; color: var(--soft) } .swatches .t { font-weight: 450 }
+.dot { width: 42px; height: 42px; border-radius: 50%; box-shadow: inset 0 1px 2px rgba(255, 255, 255, .4), inset 0 -5px 9px rgba(0, 0, 0, .3); transition: scale .25s var(--ease) } button:hover > .dot { scale: 1.08 }
+.swatches [aria-checked=true] { color: var(--ink) } .swatches [aria-checked=true] .dot { outline: 2px solid var(--edge); outline-offset: 3px }
+.switch { display: flex; width: 100%; align-items: center; justify-content: space-between; min-height: 44px } .switch i { width: 44px; height: 24px; border-radius: 12px; background: rgba(210, 240, 232, .16); position: relative; transition: background .25s } .switch i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); transition: translate .3s var(--ease) }
+.switch[aria-checked=true] i { background: #4d9a86 } .switch[aria-checked=true] i::after { translate: 20px 0 }
+.row { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px } .act { min-height: 40px; padding: 8px 16px; border-radius: 20px 20px 20px 5px; box-shadow: inset 0 0 0 1px rgba(200, 238, 228, .34); font-weight: 500; transition: background .2s } .act:hover { background: rgba(200, 238, 228, .15) }
+
+.sum { color: var(--soft); margin-bottom: 8px } .stock { list-style: none; padding: 0 } .stock li { display: grid; grid-template-columns: 1fr auto; align-items: center; border-top: 1px solid var(--line) } .stock li:first-child { border-top: 0 }
+.who { display: flex; align-items: center; gap: 12px; text-align: left; padding: 8px 0; min-width: 0 } .who img { width: 78px; height: 54px; object-fit: contain; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .35)); transition: translate .4s var(--ease) } .who:hover img { translate: 4px 0 } .who small { font-style: italic }
+.none .who img { opacity: .5; filter: saturate(.35) } .none b { color: var(--soft); font-weight: 400 }
+.count { display: flex; align-items: center } .count b { min-width: 22px; text-align: center; font-weight: 550; font-variant-numeric: tabular-nums } .count button { width: 34px; height: 44px; font-size: 21px; font-weight: 350; border-radius: 4px } .count button:hover { background: rgba(200, 238, 228, .12) } .count button:disabled { opacity: .25; cursor: default; background: none }
+.more { grid-column: 1 / -1; padding: 4px 0 18px } .forms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px } .forms img { display: block; width: 78%; height: 46px; margin: 2px auto 4px; object-fit: contain } .more .act { margin-top: 10px }
+.keys { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center } dd { color: var(--soft) } kbd { display: inline-block; min-width: 30px; padding: 2px 8px; text-align: center; font: inherit; font-size: 13px; border-radius: 4px; box-shadow: inset 0 0 0 1px var(--line), inset 0 -2px 0 var(--line) }
+
+/* ---------- moments ---------- */
+.note { position: fixed; left: 50%; bottom: 96px; translate: -50% 8px; max-width: min(460px, calc(100vw - 280px)); text-align: center; text-wrap: balance; text-shadow: 0 1px 8px rgba(0, 0, 0, .9), 0 0 2px rgba(0, 0, 0, .7); opacity: 0; pointer-events: none; transition: opacity .5s, translate .6s var(--ease) } .note.on { opacity: 1; translate: -50% 0 }
+.ring { position: fixed; width: 12px; height: 12px; margin: -6px; border-radius: 50%; border: 1.5px solid #e9fff8; pointer-events: none; animation: ring .7s var(--ease) forwards } @keyframes ring { to { scale: 7; opacity: 0 } }
+.gate { position: fixed; z-index: 3; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 45%, rgba(2, 12, 15, .72), rgba(2, 12, 15, .25) 75%, transparent); display: grid; align-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; transition: opacity 1.1s, translate 1.5s var(--ease) }
+.gate h1 { font-size: clamp(46px, 9vw, 118px); font-weight: 560; line-height: .98; letter-spacing: -.025em; text-shadow: 0 4px 50px rgba(0, 0, 0, .35) } .gate p { font-size: 18px; color: #d3e4de; max-width: 46ch }
+.ways { display: grid; gap: 6px; justify-items: center; margin-top: 18px } .enter { padding: 14px 30px; font-size: 18px; font-weight: 600; color: #1d1303; background: var(--flake); border-radius: 30px 30px 30px 8px; transition: background .2s, translate .25s var(--ease) } .enter:hover { background: #ffba55; translate: 0 -2px } .quiet { padding: 12px; color: #d3e4de; text-decoration: underline; text-decoration-color: rgba(211, 228, 222, .4); text-underline-offset: 4px } .quiet:hover { color: #fff }
+.inside .gate { opacity: 0; translate: 0 -34px; pointer-events: none }
+
+@media (max-width: 759px) {
+  .sections { left: 0; translate: none; width: 100%; padding: 0 10px; mask: linear-gradient(90deg, transparent, #000 5% 90%, transparent) } .sections button { padding: 13px 12px }
+  .right { right: 14px; bottom: 92px } .tools { left: 8px; bottom: 90px }
+  .pane { left: 0; right: 0; top: auto; bottom: 74px; width: auto; height: 50dvh; border-radius: 14px 14px 0 0; transform: translateY(40px); box-shadow: inset 0 1px 0 rgba(220, 255, 244, .45), 0 -16px 50px rgba(0, 0, 0, .4) } .body { padding-inline: 20px } .pane header { padding-left: 20px }
+  .open .right { bottom: calc(50dvh + 90px) } .open .tools { opacity: 0; visibility: hidden } .note { max-width: calc(100vw - 48px); bottom: 156px } .open .note { bottom: auto; top: 20px }
+}
+@media (min-width: 760px) { .open .note { left: calc(50% - 200px) } }
+@media (max-width: 1080px) and (min-width: 760px) { .sections button { padding-inline: 9px; font-size: 15px } }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation-duration: .01s !important } }
+@media (prefers-reduced-transparency: reduce) { .pane { background: #10282b; backdrop-filter: none } }
