@@ -142,11 +142,13 @@ export class Tank {
         for (const x of [-1, 1]) { const c = add(new THREE.CylinderGeometry(.0018, .0018, 4, 8), metal); c.position.set(x * w * .42, y + 2, 0) }
       }
     }
-    // soft contact shadow on the floor
+    // soft contact shadow on the floor, by distance to the outline
     const sh = new THREE.Mesh(new THREE.PlaneGeometry(f.ex * 2 + 1.4, f.ez * 2 + 1.4).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
-      uniforms: { e: { value: new THREE.Vector2(f.ex, f.ez) }, round: { value: f.cyl && !f.planes.length ? f.ex : .02 } },
+      defines: { N: pts.length }, uniforms: { o: { value: pts.map(p => new THREE.Vector2(...p)) } },
       vertexShader: 'varying vec2 p; void main(){ p = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
-      fragmentShader: 'varying vec2 p; uniform vec2 e; uniform float round; void main(){ vec2 q = abs(p) - e + round; float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - round; float a = .78 * exp(-max(d, 0.) * 13.) + .32 * exp(-max(d, 0.) * 3.6); gl_FragColor = vec4(0., 0., 0., a * smoothstep(.7, .4, d)); }',
+      fragmentShader: `varying vec2 p; uniform vec2 o[N]; void main(){ float d = 1e3; bool within = true;
+        for (int i = 0; i < N; i++) { vec2 a = o[i], e = o[(i + 1) % N] - a, w = p - a; d = min(d, length(w - e * clamp(dot(w, e) / dot(e, e), 0., 1.))); if (e.x * w.y - e.y * w.x > 0.) within = false; }
+        if (within) d = 0.; float a = .78 * exp(-max(d, 0.) * 13.) + .32 * exp(-max(d, 0.) * 3.6); gl_FragColor = vec4(0., 0., 0., a * smoothstep(.7, .4, d)); }`,
       transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     })); sh.position.y = .017; sh.renderOrder = -1; this.group.add(sh)
   }
