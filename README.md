@@ -10,7 +10,7 @@ It is a toy, not a game. There is nothing to win, and nothing goes wrong if you 
 
 ## What it is like
 
-You arrive as the page fills with water, then step inside. The camera drifts slowly until you take over. Fish school, hover, rest and turn away from each other, plants sway, and light ripples across the sand. Each room can make its own quiet sound, such as a ticking clock in the library or a crackling fire in the cabin.
+You arrive as the page fills with water, then step inside. The camera drifts slowly until you take over. Fish school, hover, rest and turn away from each other, plants sway, and light ripples across the sand. With sound on you hear the air stones, water lapping, flakes landing and fish snapping them up. Each room adds its own: a tall clock in the library, a fire and wind in the cabin, the city below the loft, the air vent in the waiting room.
 
 | | |
 |---|---|
@@ -36,7 +36,7 @@ Press **Feed**, then click or drag over the tank. Flakes float, soften and sink.
 | ![The Scape panel](docs/panel-scape.webp) | ![The Room panel](docs/panel-room.webp) |
 | **Scape:** five layouts, five substrates, planting, leaf and coral colors, endless rearranging | **Room:** four rooms, time of day, lamp brightness and color |
 
-There is also **Water** (tint, depth of color, haze, ripple), **Light** (brightness, white balance or colored light, shafts, ripples on the sand), **Bubbles** (columns, flow, size, drifting specks) and **Camera** (blur, exposure, grain, set views, volume).
+There is also **Water** (tint, depth of color, haze, ripple), **Light** (brightness, white balance or colored light, shafts, ripples on the sand), **Bubbles** (columns, flow, size, drifting specks) **Sound** (overall volume, plus water, bubbles, food and fish, and the room separately) and **Camera** (blur, exposure, grain, set views).
 
 ### Four rooms, five ready-made scenes
 
@@ -70,13 +70,14 @@ npm install
 npm run dev
 ```
 
-`npm test` checks fish behavior and saved settings. `npm run build` writes a static site to `dist`. It needs a browser with WebGL 2 and is happiest with a dedicated graphics card.
+`npm test` checks fish behavior, tank sizes, sounds and saved settings. `npm run build` writes a static site to `dist`. It needs a browser with WebGL 2 and is happiest with a dedicated graphics card.
 
 ## How it works
 
 - **Fish** (`tools/fishgen.py`, `tools/species.py`): ten species are generated from anatomical outlines, with scales, fin rays, gills and eyes, and rigged with a spine of eleven joints, jaw, gill covers and paired fins. `src/school.js` decides where they go, with no rendering in it. `src/fish.js` turns that into a wave down the spine, rowing pectorals and a snapping jaw.
 - **Water** (`src/materials.js`, `src/pipeline.js`): every underwater vertex is moved to where Snell's law makes it appear, once for each glass face that you can see. That keeps edges sharp and gives the doubled view at a tank's corner. Caustics are refracted from the moving surface and also drive the light shafts.
 - **Rooms** (`tools/build_rooms.py`): modeled and path traced in Blender. Daylight, lamps and tank glow are baked as separate layers, so all three can be changed live.
+- **Sound** (`src/synth.js`, `src/audio.js`): no recordings. Every bubble rings at the pitch and for the time its size dictates, glass and wood ring at their own resonances, and each room has its own echo. Move away from the tank and it gets quieter and duller.
 - **Resolution** drops by itself when the frame rate falls, and recovers later.
 
 ## Rebuilding the assets

@@ -1,30 +1,52 @@
-// The room's sound, made on the spot: filter hum, bubbles, and whatever the room itself does.
+// Plays the room: loops for water, bubbles, fire and the space itself, and single sounds where things happen.
+const SHOTS = { shake: 4, flake: 10, gulp: 10, nip: 6, swish: 6, tap: 5 }
+
 export class Sound {
-  constructor() { this.on = false; this.level = .7 }
-  start() {
+  constructor() { this.on = false; this.jobs = new Map(); this.beds = {}; this.keys = {}; this.shots = {}; this.last = {} }
+  start(mix) {
     if (!this.ac) {
-      const ac = this.ac = new AudioContext(); this.out = ac.createGain(); this.out.gain.value = 0; this.out.connect(ac.destination)
-      const n = ac.sampleRate * 6, b = this.noise = ac.createBuffer(1, n, ac.sampleRate), d = b.getChannelData(0); let l = 0
-      for (let i = 0; i < n; i++) { l = (l + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = l * 3.5 } for (let i = 0; i < 4000; i++) { const k = i / 4000; d[i] = d[i] * k + d[n - 4000 + i] * (1 - k) }
-      const bed = (type, f, q, g) => { const s = ac.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = 6 - 4000 / ac.sampleRate; const F = ac.createBiquadFilter(); F.type = type; F.frequency.value = f; F.Q.value = q; const G = ac.createGain(); G.gain.value = g; s.connect(F).connect(G).connect(this.out); s.start(); return G }
-      bed('lowpass', 190, .4, .22); bed('bandpass', 900, .5, .10); this.fire = bed('bandpass', 420, .4, 0)
-      const h = ac.createOscillator(), hg = ac.createGain(); h.frequency.value = 60; hg.gain.value = .010; h.connect(hg).connect(this.out); h.start()
+      const ac = this.ac = new AudioContext(), gain = (to, v = 1) => { const g = ac.createGain(); g.gain.value = v; g.connect(to); return g }
+      const safe = ac.createDynamicsCompressor(); safe.threshold.value = -9; safe.knee.value = 6; safe.ratio.value = 12; safe.attack.value = .003; safe.release.value = .2; safe.connect(gain(ac.destination, .72))        // the limiter adds gain of its own
+      this.out = gain(safe, 0); this.echo = ac.createConvolver(); this.echo.normalize = false; this.echo.connect(gain(this.out, .30))
+      // the tank is a place in the room: farther away it is quieter and duller, and more of it is echo
+      this.near = ac.createBiquadFilter(); this.near.type = 'lowpass'; this.near.Q.value = .3; this.near.connect(this.tank = gain(this.out)); this.near.connect(this.echo)
+      this.bus = { water: gain(this.near), bubbles: gain(this.near), food: gain(this.near), room: gain(this.out) }; this.flame = gain(this.bus.room, 0)
+      this.worker = new Worker(new URL('./synth.worker.js', import.meta.url), { type: 'module' })
+      this.worker.onmessage = ({ data: [id, ch] }) => { const b = ac.createBuffer(ch.length, ch[0].length, ac.sampleRate); ch.forEach((x, i) => b.copyToChannel(x, i)); this.jobs.get(id)(b); this.jobs.delete(id) }
+      for (const k in SHOTS) { this.shots[k] = []; for (let i = 0; i < SHOTS[k]; i++) this.make('ONCE', [k, ac.sampleRate]).then(b => this.shots[k].push(b)) }
     }
-    this.ac.resume(); this.on = true; this.volume(this.level)
+    this.ac.resume(); this.on = true; this.mix(mix)
   }
-  volume(v) { this.level = v; this.out?.gain.setTargetAtTime(this.on ? v : 0, this.ac.currentTime, .25) }
-  stop() { this.on = false; this.volume(this.level) }
-  /** One short tone: frequency glides from f0 to f1. */
-  tone(f0, f1, len, gain, pan = 0) { if (!this.on) return; const { ac } = this, t = ac.currentTime + Math.random() * .02, o = ac.createOscillator(), g = ac.createGain(), p = ac.createStereoPanner(); p.pan.value = pan; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(1e-4, t + len); o.connect(g).connect(p).connect(this.out); o.start(t); o.stop(t + len + .02) }
-  hiss(f, len, gain, q = 1) { if (!this.on) return; const { ac } = this, t = ac.currentTime, s = ac.createBufferSource(), F = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = this.noise; F.type = 'bandpass'; F.frequency.value = f; F.Q.value = q; g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(1e-4, t + len); s.connect(F).connect(g).connect(this.out); s.start(t, Math.random() * 5, len + .05) }
-  blip() { this.tone(260, 620, .06, .09, Math.random() - .5); this.hiss(1800, .03, .5) }
-  tap() { this.tone(210, 120, .13, .35); this.hiss(700, .05, 2) }
-  sprinkle() { for (let i = 0; i < 7; i++) setTimeout(() => this.hiss(3800 + Math.random() * 2500, .03, 1.6, 3), i * 34 + Math.random() * 30) }
-  update(dt, { rate, columns, room, lamps }) {
-    if (!this.on) return
-    if (columns && Math.random() < dt * (2 + 22 * rate) * Math.min(1, columns / 2)) { const f = 380 + Math.random() ** 2 * 1500; this.tone(f, f * (1.25 + .5 * Math.random()), .03 + .05 * Math.random(), .012 + .03 * Math.random(), Math.random() * 1.2 - .6) }
-    this.fire.gain.setTargetAtTime(room === 'cabin' ? .28 * Math.min(1, lamps) : 0, this.ac.currentTime, .5)
-    if (room === 'cabin' && Math.random() < dt * 4 * lamps) this.hiss(1500 + Math.random() * 3000, .01 + .02 * Math.random(), 1 + Math.random() * 3, 2)
-    if (room === 'library') { this.clock = (this.clock || 0) + dt; if (this.clock > 1) { this.clock -= 1; this.tick = !this.tick; this.hiss(this.tick ? 2600 : 2100, .02, .55, 6) } }
+  stop() { this.on = false; this.out?.gain.setTargetAtTime(0, this.ac.currentTime, .12) }
+  make(what, args) { return new Promise(done => { const id = this.id = (this.id || 0) + 1; this.jobs.set(id, done); this.worker.postMessage([id, what, args]) }) }
+  /** Set the balance. Sliders are squared, which is closer to how loudness is heard. */
+  mix(m) { if (!this.on) return; const t = this.ac.currentTime; this.out.gain.setTargetAtTime(1.25 * m.all ** 2, t, .12); for (const k in this.bus) this.bus[k].gain.setTargetAtTime(m[k] ** 2, t, .08) }
+
+  /** Keep one loop per name; when `key` changes, compute the new one and fade across. */
+  async bed(name, key, to, what, args) {
+    if (this.keys[name] === key) return; this.keys[name] = key; const b = key === null ? null : await this.make(what, args); if (this.keys[name] !== key) return
+    const { ac } = this, t = ac.currentTime, old = this.beds[name]; if (old) { old.g.gain.setTargetAtTime(0, t, .4); old.s.stop(t + 3); this.beds[name] = null } if (!b) return
+    const s = ac.createBufferSource(), g = ac.createGain(); s.buffer = b; s.loop = true; g.gain.value = 0; g.gain.setTargetAtTime(1, t, .5); s.connect(g).connect(to); s.start(t, Math.random() * b.duration); this.beds[name] = { s, g }
+  }
+  /** One of the prepared sounds, never the same twice running. */
+  play(kind, pan = 0, gain = 1, wait = 0) {
+    const list = this.shots[kind]; if (!this.on || !list?.length) return; let i = Math.floor(Math.random() * list.length); if (i === this.last[kind]) i = (i + 1) % list.length; this.last[kind] = i
+    const { ac } = this, s = ac.createBufferSource(), g = ac.createGain(), p = ac.createStereoPanner(); s.buffer = list[i]; s.playbackRate.value = .9 + .2 * Math.random(); g.gain.value = gain * (.75 + .5 * Math.random()); p.pan.value = Math.max(-.8, Math.min(.8, pan)); s.connect(g).connect(p).connect(this.bus.food); s.start(ac.currentTime + wait)
+  }
+  shake() { this.play('shake', .3) }
+  flake(pan) { this.play('flake', pan) }
+  /** A fish takes a flake, at the surface or below it. */
+  eat(pan, floating) { const t = this.ac?.currentTime || 0; if (t - (this.ate || 0) < .05) return; this.ate = t; this.play(floating ? 'gulp' : 'nip', pan); if (floating && Math.random() < .35) this.play('swish', pan, .5, .04) }
+  /** Knuckle on the glass; `moved`: how many fish bolted. */
+  tap(pan, moved) { this.play('tap', pan); for (let i = 0; i < Math.min(3, moved); i++) this.play('swish', pan + Math.random() * .6 - .3, .9, .05 + .09 * i) }
+
+  update({ air, room, distance }) {
+    if (!this.on) return; const { ac, near } = this, sr = ac.sampleRate, t = ac.currentTime, away = Math.max(0, Math.min(1, (distance - .8) / 3.4))
+    near.frequency.setTargetAtTime(16000 * (1 - away) ** 1.5 + 3200, t, .15); this.tank.gain.setTargetAtTime(1.15 - .65 * away, t, .15)
+    const stones = air.columns ? [air.columns, air.rate.toFixed(2), air.size.toFixed(2)].join() : null
+    if (stones !== this.asked) { this.asked = stones; clearTimeout(this.soon); this.soon = setTimeout(() => this.bed('bubbles', stones, this.bus.bubbles, 'bubbles', [sr, { columns: air.columns, rate: air.rate, size: air.size }]), this.beds.bubbles ? 250 : 0) }
+    this.bed('water', 1, this.bus.water, 'water', [sr]); this.bed('room', room.id, this.bus.room, 'roomtone', [room.id, sr]); this.bed('fire', room.id === 'cabin' ? 1 : null, this.flame, 'hearth', [sr])
+    this.flame.gain.setTargetAtTime(Math.min(1.2, room.lamps), t, .4)
+    if (this.place !== room.id) { const id = this.place = room.id; this.make('echo', [id, sr]).then(b => { if (this.place === id) this.echo.buffer = b }) }
   }
 }

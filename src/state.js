@@ -10,6 +10,7 @@ const make = o => ({
   air: { columns: 2, rate: .5, size: 1, motes: .5, ...o.air },
   scape: { style: 'river', ground: 'sand', plants: 1, leaf: 0, corals: 'reef', seed: 3, ...o.scape },
   fish: fish(o.fish), life: 1,
+  sound: { all: 1, water: 1, bubbles: 1, food: 1, room: 1 },
   lens: { blur: .45, exposure: 1, grain: .4, drift: true, ...o.lens },
 })
 
@@ -38,4 +39,5 @@ export function restore(checks) {
   return first()
 }
 export const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)) } catch { /* private mode: nothing to keep */ } }
-export const link = s => location.href.split('#')[0] + '#' + pack(s)
+/** The tank as an address. How loud you like it stays with you. */
+export const link = ({ sound, ...s }) => location.href.split('#')[0] + '#' + pack(s)

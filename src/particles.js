@@ -57,11 +57,11 @@ export class Particles {
   }
   crumble(p) { for (let i = 0; i < 5; i++) this.crumbs.push({ pos: p.clone(), v: new THREE.Vector3(Math.random() - .5, Math.random() - .5, Math.random() - .5).multiplyScalar(.05), r: .0007 + Math.random() * .0006, life: 1.4, hue: 0xb07a3c }) }
 
-  update(dt, foot, floor, level, splash) {
+  update(dt, foot, floor, level, land) {
     const t = U.uTime.value, nn = {}
     for (const f of this.food) {
       f.age += dt
-      if (!f.wet) { f.v.y -= 2.2 * dt; f.pos.y += f.v.y * dt; if (f.pos.y <= level) { f.wet = true; f.pos.y = level - .002; if (Math.random() < .3) splash(f.pos.x, f.pos.z, .5) } else f.age = 0 }
+      if (!f.wet) { f.v.y -= 2.2 * dt; f.pos.y += f.v.y * dt; if (f.pos.y <= level) { f.wet = true; f.pos.y = level - .002; land(f.pos) } else f.age = 0 }
       else if (f.soak > 0) { f.soak -= dt; f.pos.x += .010 * Math.sin(t * .8 + f.spin) * dt; f.pos.z += .010 * Math.cos(t * .7 + f.spin * 2) * dt }
       else { f.floating = false; const y = floor(f.pos.x, f.pos.z) + .002; if (f.pos.y > y) { f.pos.y -= f.sink * dt; f.pos.x += .012 * Math.sin(t * 1.7 + f.spin * 3) * dt; f.pos.z += .012 * Math.cos(t * 1.5 + f.spin * 5) * dt } else f.rest = (f.rest || 0) + dt }
       const d = foot.inside(f.pos.x, f.pos.z, nn); if (d < .012) { f.pos.x += nn.x * (.012 - d); f.pos.z += nn.z * (.012 - d) }

@@ -34,15 +34,15 @@ class Line {        // the water surface that carries the navigation
   }
 }
 
-const VIEWS = { scenes: { a: .42, p: 1.40, r: 2.9 }, room: { a: .75, p: 1.42, r: 4.1 }, tank: { a: .55, p: 1.28, r: 2.7 }, scape: { a: .25, p: 1.36, r: 1.6 }, fish: { a: .05, p: 1.5, r: 1.35 }, water: { a: .35, p: 1.62, r: 1.25 }, light: { a: -.35, p: 1.48, r: 2.2 }, air: { a: -.2, p: 1.5, r: 1.3 }, camera: null }
-const NAMES = { scenes: 'Scenes', room: 'Room', tank: 'Tank', scape: 'Scape', fish: 'Fish', water: 'Water', light: 'Light', air: 'Bubbles', camera: 'Camera' }
+const VIEWS = { scenes: { a: .42, p: 1.40, r: 2.9 }, room: { a: .75, p: 1.42, r: 4.1 }, tank: { a: .55, p: 1.28, r: 2.7 }, scape: { a: .25, p: 1.36, r: 1.6 }, fish: { a: .05, p: 1.5, r: 1.35 }, water: { a: .35, p: 1.62, r: 1.25 }, light: { a: -.35, p: 1.48, r: 2.2 }, air: { a: -.2, p: 1.5, r: 1.3 }, hearing: null, camera: null }
+const NAMES = { scenes: 'Scenes', room: 'Room', tank: 'Tank', scape: 'Scape', fish: 'Fish', water: 'Water', light: 'Light', air: 'Bubbles', hearing: 'Sound', camera: 'Camera' }
 
 export class UI {
   constructor() {
     this.sound = new Sound(); this.line = new Line(); this.root = document.getElementById('ui'); this.eaten = 0
     this.nav = el('nav.sections', { ariaLabel: 'Aquarium settings' }, Object.entries(NAMES).map(([k, n]) => el('button', { type: 'button', onclick: () => this.open(this.section === k ? null : k), 'data-k': k, ariaExpanded: 'false' }, n)))
     this.feedBtn = el('button.feed', { type: 'button', onclick: () => this.feedMode(!this.feeding), ariaPressed: 'false', title: 'Feed the fish (F)' }, icon(I.food), el('span', {}, 'Feed'))
-    this.soundBtn = el('button.tool', { type: 'button', onclick: () => this.setSound(!this.sound.on), ariaPressed: 'false', ariaLabel: 'Sound', title: 'Sound (M)' }, icon(I.sound))
+    this.soundBtn = el('button.tool', { type: 'button', onclick: () => this.setSound(!this.sound.on), ariaPressed: 'false', ariaLabel: 'Sound on', title: 'Sound (M)' }, icon(I.sound))
     this.tools = el('div.tools', {}, el('button.tool', { type: 'button', onclick: () => photo(), ariaLabel: 'Take a photo', title: 'Take a photo (P)' }, icon(I.photo)), this.soundBtn, el('button.tool', { type: 'button', onclick: () => this.rest(true), ariaLabel: 'Hide the controls', title: 'Hide the controls (H)' }, icon(I.rest)))
     this.pane = el('section.pane', { ariaLabel: 'Settings', inert: true }); this.note = el('p.note', { role: 'status' })
     this.gate = el('div.gate', {}, el('h1', {}, 'Feed the Fish'), this.wait = el('p', { role: 'status' }, 'Filling the tank'))
@@ -70,10 +70,10 @@ export class UI {
   tick(dt) {
     if (!this.live) return
     if (this.level === undefined) this.level = 0; const h = innerHeight, rest = innerWidth < 760 ? h - 74 : h - 66; this.line.hidden = this.resting; this.line.draw(dt, rest, false)
-    this.sound.update(dt, { rate: state.air.rate, columns: state.air.columns, room: state.room.id, lamps: state.room.lamps })
+    this.sound.update({ air: state.air, room: state.room, distance: rig.cam.position.distanceTo(home()) })
   }
   say(text, s = 4) { this.note.textContent = text; this.note.classList.add('on'); clearTimeout(this.hush); this.hush = setTimeout(() => this.note.classList.remove('on'), s * 1000) }
-  setSound(on) { try { on ? this.sound.start() : this.sound.stop() } catch { this.say('This browser would not start sound.'); return } this.soundBtn.ariaPressed = String(on) }
+  setSound(on) { try { on ? this.sound.start(state.sound) : this.sound.stop() } catch { this.say('This browser would not start sound.'); return } this.soundBtn.ariaPressed = String(on); if (this.section === 'hearing') this.paint() }
   feedMode(on) { this.feeding = on; this.feedBtn.ariaPressed = String(on); document.body.classList.toggle('feeding', on); if (on) { feed(); this.line.kick = 1; this.say('Click or drag over the tank to drop more flakes.', 5) } }
   rest(on) { this.resting = on; if (on) { this.open(null); this.feedMode(false); this.say('Press H, or tap twice, to bring the controls back.', 3.5) } document.body.classList.toggle('resting', on) }
   fed() { this.eaten++ }
@@ -172,9 +172,13 @@ export class UI {
       this.group('In the water', this.slider('Light shafts', 'light', 'shafts', 0, 1.5), this.slider('Ripples of light on the sand', 'light', 'caustics', 0, 1.5))]
   }
   air() { return [this.group('Bubble columns', this.slider('Columns', 'air', 'columns', 0, 5, v => v ? String(v) : 'None', { step: 1 }), this.slider('Flow', 'air', 'rate', 0, 1), this.slider('Bubble size', 'air', 'size', .5, 2, words([.8, 'Fine'], [1.3, 'Medium'], [9, 'Large']))), this.group('Floating particles', this.slider('Drifting specks', 'air', 'motes', 0, 1, v => v < .01 ? 'None' : pct(v)))] }
+  hearing() {
+    const s = (label, k) => this.slider(label, 'sound', k, 0, 1.5, v => v < .01 ? 'Off' : pct(v)), food = s('Food and fish', 'food'), hear = { library: 'a tall clock in a hushed room', cabin: 'the fire, and wind outside', loft: 'the city far below', clinic: 'the air vent and a wall clock' }[state.room.id]
+    food.querySelector('input').addEventListener('change', () => { this.sound.shake(); this.sound.eat(0, true) })
+    return [this.group('', this.toggle('Sound', this.sound.on, on => this.setSound(on)), s('Overall volume', 'all')), this.group('In the tank', s('Water', 'water'), s('Bubbles', 'bubbles'), food), this.group('Around it', s('Room', 'room'), el('p.sum', {}, `You hear ${hear}.`))]
+  }
   camera() {
-    const v = el('div', {}, this.slider('Volume', 'v', 'level', 0, 1, pct, { of: this.sound })); v.querySelector('input').addEventListener('input', e => this.sound.volume(+e.target.value))
-    return [this.group('Lens', this.slider('Background blur', 'lens', 'blur', 0, 1), this.slider('Exposure', 'lens', 'exposure', .5, 1.8), this.slider('Film grain', 'lens', 'grain', 0, 1), this.toggle('Drift when idle', state.lens.drift, drift => set('lens', { drift }))), this.group('Sound', v),
+    return [this.group('Lens', this.slider('Background blur', 'lens', 'blur', 0, 1), this.slider('Exposure', 'lens', 'exposure', .5, 1.8), this.slider('Film grain', 'lens', 'grain', 0, 1), this.toggle('Drift when idle', state.lens.drift, drift => set('lens', { drift }))),
       this.group('Views', el('div.row', {}, ...[['Front', { a: 0, p: 1.5, r: 1.9 }], ['Corner', { a: .72, p: 1.3, r: 2.4 }], ['Above', { a: .3, p: .62, r: 1.7 }], ['Across the room', { a: .5, p: 1.42, r: 4.1 }]].map(([n, w]) => el('button.act', { type: 'button', onclick: () => rig.go({ ...w, t: home() }) }, n)))),
       this.group('Shortcuts', el('dl.keys', {}, ...[['F', 'Drop a pinch of food'], ['H', 'Hide or show the controls'], ['P', 'Take a photo'], ['M', 'Sound on or off'], ['Esc', 'Step back']].flatMap(([k, d]) => [el('dt', {}, el('kbd', {}, k)), el('dd', {}, d)])))]
   }
