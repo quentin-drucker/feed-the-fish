@@ -1,44 +1,54 @@
 # Feed the Fish
 
-A realistic aquarium that lives in your browser. Step into a room, walk around the tank, get close enough to count the scales, and drop in some food to watch the fish race for it. Then change nearly everything: the fish, the glass, the water, the light and the room around it.
+**[Step inside](https://quentin-drucker.github.io/feed-the-fish/)** or **[watch the trailer with sound](https://quentin-drucker.github.io/feed-the-fish/trailer.mp4)** (1 minute)
 
-It is a toy, not a game. There is nothing to win, and nothing goes wrong if you just leave it running. Built with three.js.
+[![Trailer preview: fish up close, feeding, rooms and tanks](docs/clip-trailer.webp)](https://quentin-drucker.github.io/feed-the-fish/trailer.mp4)
 
-**[Step inside: quentin-drucker.github.io/feed-the-fish](https://quentin-drucker.github.io/feed-the-fish/)**
+A realistic aquarium that lives in your browser. Walk around the tank, get close enough to count the scales, and drop in some food. Then change nearly everything. It is a toy: there is nothing to win, and nothing goes wrong if you leave it running. Built with three.js.
 
-![A planted aquarium with angelfish and neon tetras in a lamplit library](docs/hero.webp)
+Everything on this page was filmed in the app itself, and every sound in the trailer is one the app makes.
 
-## What it is like
+## Feed them
 
-You arrive as the page fills with water, then step inside. The camera drifts slowly until you take over. Fish school, hover, rest and turn away from each other, plants sway, and light ripples across the sand. With sound on you hear the air stones, water lapping, flakes landing and fish snapping them up. Each room adds its own: a tall clock in the library, a fire and wind in the cabin, the city below the loft, the air vent in the waiting room.
+Press **Feed**, then click or drag over the water. Flakes float, soften and sink, and any fish that notices races over to eat.
+
+![Tangs and clownfish rushing to the surface for flakes](docs/clip-feeding.webp)
+
+## Get close
 
 | | |
 |---|---|
-| ![The entrance screen, half filled with water](docs/entrance.webp) | ![Two clownfish beside coral, with a fireplace glowing behind the tank](docs/clownfish.webp) |
-| **Step inside**, with or without sound | **Double-click a fish** to follow it around the tank |
+| ![Water drains away from the title as the visitor steps into a library](docs/clip-enter.webp) | ![The camera following an angelfish through the plants](docs/clip-follow.webp) |
+| **Step inside** and the water drops away | **Double-click a fish** to follow it |
+| ![A school of cardinal tetras scattering](docs/clip-tap.webp) | ![A crimson betta with its fins spread](docs/shot-betta.webp) |
+| **Tap the glass** and the school scatters | **Or just watch.** They school, hover and rest on their own |
 
-### Feed them
+## Change anything while you watch
 
-Press **Feed**, then click or drag over the tank. Flakes float, soften and sink. Fish that notice them dart over, open their mouths and eat. Click the glass without feeding and the fish nearby scatter.
+![Changing the water tint, then adding angelfish and switching them to the koi variety](docs/clip-menu.webp)
 
-![Tangs, clownfish and grammas crowding the surface to eat](docs/feeding.webp)
+| | |
+|---|---|
+| ![The same tank in a library, a cabin, a loft and a waiting room](docs/clip-rooms.webp) | ![Afternoon turning to night in the loft](docs/clip-hours.webp) |
+| **Four rooms**, each with its own sounds | **Any hour**, from midday to night |
+| ![Panorama, cube, bow-front, cylinder and hexagon tanks](docs/clip-glass.webp) | ![A planted river, a reef, a stone garden and a shipwreck](docs/clip-scapes.webp) |
+| **Five tank shapes**, with their size, frame and cabinet | **Five layouts**, from a planted river to a shipwreck |
 
-## What you can change
+There are also controls for light, bubbles, drifting specks, the camera and a five-part sound mix. Your tank is remembered for next time, **Copy link to this tank** shares it, and **Reset** puts everything back.
 
-**Ten species in 28 varieties.** Choose how many of each, then their variety, size, hue, vividness and brightness, and how lively the whole tank is.
+## Ten species, 28 varieties
 
 ![Neon tetra, angelfish, discus, goldfish, corydoras, betta, clownfish, yellow tang, blue tang and royal gramma](docs/species.webp)
 
 | | |
 |---|---|
-| ![The Fish panel](docs/panel-fish.webp) | ![The Tank panel](docs/panel-tank.webp) |
-| **Fish:** numbers, varieties, colors, temperament | **Tank:** five shapes, size, six frames, seven cabinets, hanging lamp |
-| ![The Scape panel](docs/panel-scape.webp) | ![The Room panel](docs/panel-room.webp) |
-| **Scape:** five layouts, five substrates, planting, leaf and coral colors, endless rearranging | **Room:** four rooms, time of day, lamp brightness and color |
+| ![A pigeon blood discus beside a rock](docs/shot-discus.webp) | ![Yellow tangs, blue tangs and clownfish feeding](docs/shot-tangs.webp) |
 
-There is also **Water** (tint, depth of color, haze, ripple), **Light** (brightness, white balance or colored light, shafts, ripples on the sand), **Bubbles** (columns, flow, size, drifting specks) **Sound** (overall volume, plus water, bubbles, food and fish, and the room separately) and **Camera** (blur, exposure, grain, set views).
+Set how many of each you want, then their variety, size, hue, vividness and brightness.
 
-### Four rooms, five ready-made scenes
+## Start from a ready-made scene
+
+![Evening study: a planted tank in a lamplit library](docs/hero.webp)
 
 | | |
 |---|---|
@@ -47,11 +57,11 @@ There is also **Water** (tint, depth of color, haze, ripple), **Light** (brightn
 | ![Goldfish around a sunken ship in a waiting room](docs/waiting-room.webp) | ![A cylinder reef glowing in a dark library](docs/after-midnight.webp) |
 | **Now serving 47** | **After midnight** |
 
-The fifth, **Evening study**, is the one at the top. **Surprise me** makes up a new one. **Copy link to this tank** puts your whole aquarium into an address you can share, and your own tank is remembered for next time. **Reset** on the bottom bar puts every setting back to default, and can be undone.
+The large one is **Evening study**, where everyone starts. **Surprise me** makes up a new one.
+
+It works on small screens too:
 
 <img src="docs/phone.webp" alt="The Fish panel on a phone-sized screen" width="260">
-
-The controls rearrange themselves for small screens.
 
 ## Controls
 
