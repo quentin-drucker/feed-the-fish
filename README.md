@@ -12,7 +12,7 @@ Everything on this page was filmed in the app itself, and every sound in the tra
 
 Press **Feed**, then click or drag over the water. Flakes float, soften and sink, and any fish that notices races over to eat.
 
-![Tangs and clownfish rushing to the surface for flakes](docs/clip-feeding.webp)
+<img src="docs/clip-feeding.webp" alt="Tangs and clownfish rushing to the surface for flakes" width="100%">
 
 ## Get close
 
@@ -25,7 +25,7 @@ Press **Feed**, then click or drag over the water. Flakes float, soften and sink
 
 ## Change anything while you watch
 
-![Changing the water tint, then adding angelfish and switching them to the koi variety](docs/clip-menu.webp)
+<img src="docs/clip-menu.webp" alt="Changing the water tint, then adding angelfish and switching them to the koi variety" width="100%">
 
 | | |
 |---|---|
