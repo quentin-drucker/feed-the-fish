@@ -4,6 +4,8 @@ A realistic aquarium that lives in your browser. Step into a room, walk around t
 
 It is a toy, not a game. There is nothing to win, and nothing goes wrong if you just leave it running. Built with three.js.
 
+**[Step inside: quentin-drucker.github.io/feed-the-fish](https://quentin-drucker.github.io/feed-the-fish/)**
+
 ![A planted aquarium with angelfish and neon tetras in a lamplit library](docs/hero.webp)
 
 ## What it is like
