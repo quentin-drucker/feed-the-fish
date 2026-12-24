@@ -34,8 +34,8 @@ class Line {        // the water surface that carries the navigation
   }
 }
 
-const VIEWS = { scenes: { a: .42, p: 1.40, r: 2.9 }, room: { a: .75, p: 1.42, r: 4.1 }, tank: { a: .55, p: 1.28, r: 2.7 }, scape: { a: .25, p: 1.36, r: 1.6 }, fish: { a: .05, p: 1.5, r: 1.35 }, water: { a: .35, p: 1.62, r: 1.25 }, light: { a: -.35, p: 1.48, r: 2.2 }, air: { a: -.2, p: 1.5, r: 1.3 }, hearing: null, camera: null }
-const NAMES = { scenes: 'Scenes', room: 'Room', tank: 'Tank', scape: 'Scape', fish: 'Fish', water: 'Water', light: 'Light', air: 'Bubbles', hearing: 'Sound', camera: 'Camera' }
+const VIEWS = { scenes: { a: .42, p: 1.40, r: 2.9 }, room: { a: .75, p: 1.42, r: 4.1 }, tank: { a: .55, p: 1.28, r: 2.7 }, scape: { a: .25, p: 1.36, r: 1.6 }, fish: { a: .05, p: 1.5, r: 1.35 }, water: { a: .35, p: 1.62, r: 1.25 }, light: { a: -.35, p: 1.48, r: 2.2 }, air: { a: -.2, p: 1.5, r: 1.3 }, hearing: null, camera: null, reset: null }
+const NAMES = { scenes: 'Scenes', room: 'Room', tank: 'Tank', scape: 'Scape', fish: 'Fish', water: 'Water', light: 'Light', air: 'Bubbles', hearing: 'Sound', camera: 'Camera', reset: 'Reset' }
 
 export class UI {
   constructor() {
@@ -113,12 +113,12 @@ export class UI {
   scenes() {
     const same = k => ['room', 'tank', 'scape'].every(s => JSON.stringify(SETTINGS[k][s]) === JSON.stringify(state[s]))
     return [this.choose('Scenes', 'pictures', Object.keys(SETTINGS).map((k, i) => [k, k, this.img(`ui/scene-${i}.webp`)]), Object.keys(SETTINGS).find(same), k => this.visit(SETTINGS[k])),
-      el('div.row', {}, el('button.act', { type: 'button', onclick: () => this.visit(this.chance()) }, 'Surprise me'), el('button.act', { type: 'button', onclick: () => navigator.clipboard.writeText(link(state)).then(() => this.say('Link copied. It opens this exact aquarium.'), () => this.say('Your browser blocked copying the link.')) }, 'Copy link to this tank')),
-      this.group('Start over', el('p.sum', {}, 'Puts every setting back to how it was on your first visit, sound levels included.'), el('div.row', {}, el('button.act', { type: 'button', 'data-id': 'reset', onclick: () => this.reset() }, this.undoable() ? 'Undo reset' : 'Reset all settings')))]
+      el('div.row', {}, el('button.act', { type: 'button', onclick: () => this.visit(this.chance()) }, 'Surprise me'), el('button.act', { type: 'button', onclick: () => navigator.clipboard.writeText(link(state)).then(() => this.say('Link copied. It opens this exact aquarium.'), () => this.say('Your browser blocked copying the link.')) }, 'Copy link to this tank'))]
   }
+  reset() { return [el('p.sum', {}, 'Puts the room, tank, fish, light, camera and sound levels back to how they were on your first visit.'), el('div.row', {}, el('button.act', { type: 'button', 'data-id': 'reset', onclick: () => this.startOver() }, this.undoable() ? 'Undo reset' : 'Reset all settings'))] }
   /** Undo is offered until something else is changed. */
   undoable() { return this.before && JSON.stringify(state) === JSON.stringify(first()) }
-  async reset() {
+  async startOver() {
     const undo = this.undoable(), to = undo ? this.before : first(); this.before = undo ? null : copy(state)
     history.replaceState(null, '', location.pathname + location.search)        // a shared link would bring its own settings back on reload
     set('sound', to.sound); await this.visit(to); this.say(undo ? 'Your settings are back.' : 'All settings are back to default.')

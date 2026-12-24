@@ -47,7 +47,7 @@ There is also **Water** (tint, depth of color, haze, ripple), **Light** (brightn
 | ![Goldfish around a sunken ship in a waiting room](docs/waiting-room.webp) | ![A cylinder reef glowing in a dark library](docs/after-midnight.webp) |
 | **Now serving 47** | **After midnight** |
 
-The fifth, **Evening study**, is the one at the top. **Surprise me** makes up a new one. **Copy link to this tank** puts your whole aquarium into an address you can share, and your own tank is remembered for next time. **Reset all settings** starts over, and can be undone.
+The fifth, **Evening study**, is the one at the top. **Surprise me** makes up a new one. **Copy link to this tank** puts your whole aquarium into an address you can share, and your own tank is remembered for next time. **Reset** on the bottom bar puts every setting back to default, and can be undone.
 
 <img src="docs/phone.webp" alt="The Fish panel on a phone-sized screen" width="260">
 

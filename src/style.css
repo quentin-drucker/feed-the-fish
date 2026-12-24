@@ -92,7 +92,7 @@ input:active::-webkit-slider-thumb { scale: 1.25 }
   .pane { left: 0; right: 0; top: auto; bottom: 74px; width: auto; height: 50dvh; border-radius: 14px 14px 0 0; transform: translateY(40px); box-shadow: inset 0 1px 0 rgba(220, 255, 244, .45), 0 -16px 50px rgba(0, 0, 0, .4) } .body { padding-inline: 20px } .pane header { padding-left: 20px }
   .open .right { bottom: calc(50dvh + 90px) } .open .tools { opacity: 0; visibility: hidden } .note { max-width: calc(100vw - 48px); bottom: 156px } .open .note { bottom: auto; top: 20px }
 }
-@media (min-width: 760px) { .open .note { left: calc(50% - 200px) } }
-@media (max-width: 1080px) and (min-width: 760px) { .sections button { padding-inline: 9px; font-size: 15px } }
+@media (min-width: 760px) { .open .note { left: calc(50% - 200px) } .pane { bottom: auto; max-height: calc(100dvh - 178px) } }
+@media (max-width: 1080px) and (min-width: 760px) { .sections button { padding-inline: 9px; font-size: 15px } .open .note { bottom: 140px; max-width: calc(100vw - 460px) } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .01s !important; animation-duration: .01s !important } }
 @media (prefers-reduced-transparency: reduce) { .pane { background: #10282b; backdrop-filter: none } }
