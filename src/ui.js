@@ -5,7 +5,7 @@ import { ROOMS } from './room.js'
 import { SCAPES, GROUNDS } from './scape.js'
 import { FRAMES, STANDS, COMPACT, footprint } from './tank.js'
 import { KINDS, FORMS } from './school.js'
-import { SETTINGS, link } from './state.js'
+import { SETTINGS, link, first, copy } from './state.js'
 import { Sound } from './audio.js'
 import { TINTS, set, become, state, rig, feed, watch, home, shoal, photo } from './main.js'
 
@@ -113,7 +113,15 @@ export class UI {
   scenes() {
     const same = k => ['room', 'tank', 'scape'].every(s => JSON.stringify(SETTINGS[k][s]) === JSON.stringify(state[s]))
     return [this.choose('Scenes', 'pictures', Object.keys(SETTINGS).map((k, i) => [k, k, this.img(`ui/scene-${i}.webp`)]), Object.keys(SETTINGS).find(same), k => this.visit(SETTINGS[k])),
-      el('div.row', {}, el('button.act', { type: 'button', onclick: () => this.visit(this.chance()) }, 'Surprise me'), el('button.act', { type: 'button', onclick: () => navigator.clipboard.writeText(link(state)).then(() => this.say('Link copied. It opens this exact aquarium.'), () => this.say('Your browser blocked copying the link.')) }, 'Copy link to this tank'))]
+      el('div.row', {}, el('button.act', { type: 'button', onclick: () => this.visit(this.chance()) }, 'Surprise me'), el('button.act', { type: 'button', onclick: () => navigator.clipboard.writeText(link(state)).then(() => this.say('Link copied. It opens this exact aquarium.'), () => this.say('Your browser blocked copying the link.')) }, 'Copy link to this tank')),
+      this.group('Start over', el('p.sum', {}, 'Puts every setting back to how it was on your first visit, sound levels included.'), el('div.row', {}, el('button.act', { type: 'button', 'data-id': 'reset', onclick: () => this.reset() }, this.undoable() ? 'Undo reset' : 'Reset all settings')))]
+  }
+  /** Undo is offered until something else is changed. */
+  undoable() { return this.before && JSON.stringify(state) === JSON.stringify(first()) }
+  async reset() {
+    const undo = this.undoable(), to = undo ? this.before : first(); this.before = undo ? null : copy(state)
+    history.replaceState(null, '', location.pathname + location.search)        // a shared link would bring its own settings back on reload
+    set('sound', to.sound); await this.visit(to); this.say(undo ? 'Your settings are back.' : 'All settings are back to default.')
   }
   chance() {
     const r = (a, b) => a + Math.random() * (b - a), one = o => { const k = Array.isArray(o) ? o : Object.keys(o); return k[Math.floor(Math.random() * k.length)] }, s = structuredClone(state), sea = Math.random() < .45
