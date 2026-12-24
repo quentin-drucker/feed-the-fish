@@ -3,7 +3,7 @@ import * as THREE from 'three'
 import '@fontsource-variable/commissioner/full.css'
 import { ROOMS } from './room.js'
 import { SCAPES, GROUNDS } from './scape.js'
-import { FRAMES, STANDS } from './tank.js'
+import { FRAMES, STANDS, COMPACT, footprint } from './tank.js'
 import { KINDS, FORMS } from './school.js'
 import { SETTINGS, link } from './state.js'
 import { Sound } from './audio.js'
@@ -130,11 +130,11 @@ export class UI {
   }
   tank() {
     const plan = { panorama: '<rect x="6" y="17" width="48" height="16" rx="1"/>', cube: '<rect x="17" y="12" width="26" height="26" rx="1"/>', bow: '<path d="M7 16h46v14Q30 42 7 30z"/>', cylinder: '<circle cx="30" cy="25" r="14.500"/>', hexagon: '<path d="M21 11h18l10 14-10 14H21L11 25z"/>' }
-    const names = { panorama: 'Long', cube: 'Cube', bow: 'Bow front', cylinder: 'Cylinder', hexagon: 'Hexagon' }, art = k => { const s = el('i.plan'); s.innerHTML = `<svg viewBox="0 0 60 50">${plan[k]}</svg>`; return s }, m = v => Math.round(v * 100) + ' cm', t = state.tank, long = ['panorama', 'bow'].includes(t.shape)
+    const names = { panorama: 'Long', cube: 'Cube', bow: 'Bow front', cylinder: 'Cylinder', hexagon: 'Hexagon' }, art = k => { const s = el('i.plan'); s.innerHTML = `<svg viewBox="0 0 60 50">${plan[k]}</svg>`; return s }, m = v => Math.round(v * 100) + ' cm', t = state.tank, c = COMPACT[t.shape]
     const skin = { oak: '#a77a4c', walnut: '#5b3825', ebony: '#1d1a19', chalk: '#d9d5cb', concrete: '#85837f', forest: '#24443a', oxblood: '#5c1c20', steel: 'linear-gradient(135deg,#767c80,#e8ecee 50%,#83898d)', copper: 'linear-gradient(135deg,#7c3a22,#dd9a74 50%,#85422a)', rimless: 'linear-gradient(135deg,#d7efe8 0 46%,#7fb3a4 46% 54%,#d7efe8 54%)', black: '#17181a', white: '#eceae4', brass: 'linear-gradient(135deg,#7f5c25,#e2c17c 50%,#8a6428)' }
     const opts = o => Object.entries(o).map(([k, v]) => [k, v?.name || k[0].toUpperCase() + k.slice(1), this.dot(skin[k] || '#888')])
     return [this.choose('Shape', 'plans', Object.keys(plan).map(k => [k, names[k], art(k)]), t.shape, shape => this.put('tank', { shape })),
-      this.group('Size', long && this.slider('Length', 'tank', 'length', 1, 2, m, { slow: 1 }), this.slider('Height', 'tank', 'height', .45, .9, m, { slow: 1 }), this.slider(long ? 'Depth' : 'Width', 'tank', 'depth', .4, .75, m, { slow: 1 })),
+      this.group('Size', c ? this.slider('Width', 'tank', 'length', 1, c[1] / c[0], v => m(footprint({ ...t, length: v }).ex * 2), { slow: 1 }) : this.slider('Length', 'tank', 'length', 1, 2, m, { slow: 1 }), this.slider('Height', 'tank', 'height', .45, .9, m, { slow: 1 }), !c && this.slider('Depth', 'tank', 'depth', .4, .75, m, { slow: 1 })),
       this.group('Frame', this.choose('Frame', 'swatches', opts(FRAMES), t.frame, frame => this.put('tank', { frame }))), this.group('Cabinet', this.choose('Cabinet', 'swatches', opts(STANDS), t.stand, stand => this.put('tank', { stand }))),
       this.group('', this.toggle('Hanging lamp', t.lamp !== 'none', v => set('tank', { lamp: v ? 'bar' : 'none' })))]
   }

@@ -5,18 +5,20 @@ import { LAYER } from './pipeline.js'
 
 export const SHAPES = ['panorama', 'cube', 'bow', 'cylinder', 'hexagon']
 export const STAND = .80, GLASS = .012
+/** Shapes sized by length alone: how much of it they use, and the most they grow to. */
+export const COMPACT = { cube: [.55, .9], cylinder: [.36, .62], hexagon: [.40, .68] }
 
 /** Outline (counter-clockwise from above, x/z) and the convex body used for physics and optics. */
 export function footprint({ shape, length: L, depth: D }) {
-  let pts, planes = [], cyl = null
+  let pts, planes = [], cyl = null; const [part, most] = COMPACT[shape] || [1, L], size = Math.min(L * part, most)
   const poly = p => p.map(([x, z], i) => { const [X, Z] = p[(i + 1) % p.length], l = Math.hypot(X - x, Z - z); const n = [-(Z - z) / l, (X - x) / l]; return [...n, n[0] * x + n[1] * z] })
   if (shape === 'cylinder') {
-    const r = Math.min(L * .36, .62); cyl = [0, 0, r]
+    const r = size; cyl = [0, 0, r]
     pts = Array.from({ length: 96 }, (_, i) => { const a = -i / 96 * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r] })
   } else if (shape === 'hexagon') {
-    const r = Math.min(L * .40, .68); pts = Array.from({ length: 6 }, (_, i) => { const a = -(i + .5) / 6 * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r] }); planes = poly(pts)
+    const r = size; pts = Array.from({ length: 6 }, (_, i) => { const a = -(i + .5) / 6 * Math.PI * 2; return [Math.cos(a) * r, Math.sin(a) * r] }); planes = poly(pts)
   } else {
-    const l = shape === 'cube' ? Math.min(L * .55, .9) : L, w = (shape === 'cube' ? l : D) / 2, h = l / 2
+    const l = size, w = (shape === 'cube' ? l : D) / 2, h = l / 2
     const rect = [[-h, w], [h, w], [h, -w], [-h, -w]]
     planes = poly(rect); pts = rect
     if (shape === 'bow') {                          // front pane is an arc bulging by a fifth of the depth
