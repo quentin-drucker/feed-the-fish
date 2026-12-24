@@ -18,10 +18,10 @@ Press **Feed**, then click or drag over the water. Flakes float, soften and sink
 
 | | |
 |---|---|
-| ![Water drains away from the title as the visitor steps into a library](docs/clip-enter.webp) | ![The camera following an angelfish through the plants](docs/clip-follow.webp) |
-| **Step inside** and the water drops away | **Double-click a fish** to follow it |
-| ![A school of cardinal tetras scattering](docs/clip-tap.webp) | ![A crimson betta with its fins spread](docs/shot-betta.webp) |
-| **Tap the glass** and the school scatters | **Or just watch.** They school, hover and rest on their own |
+| <img src="docs/clip-enter.webp" alt="Water drains away from the title as the visitor steps into a library" width="400"> | <img src="docs/clip-follow.webp" alt="The camera following an angelfish through the plants" width="400"> |
+| **Step inside** as the water drops | **Double-click a fish** to follow it |
+| <img src="docs/clip-tap.webp" alt="A school of cardinal tetras scattering" width="400"> | <img src="docs/shot-betta.webp" alt="A crimson betta with its fins spread" width="400"> |
+| **Tap the glass** to scatter them | **Or just watch** them drift |
 
 ## Change anything while you watch
 
